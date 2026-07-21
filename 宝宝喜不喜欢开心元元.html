@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, minimum-scale=1.0, viewport-fit=cover">
+    <title>你喜不喜欢开心元元？</title>
+    <style>
+        :root {
+            --pink: #ff6b9d;
+            --pink-dark: #e91e63;
+            --bg: #fff0f5;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Micro Hei', sans-serif;
+            background: linear-gradient(135deg, #fff0f5 0%, #ffe0ec 30%, #ffd4e5 60%, #ffecf5 100%);
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            user-select: none;
+            position: relative;
+        }
+
+        .bg-decoration {
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.3;
+            animation: floatAround 20s infinite ease-in-out;
+        }
+        .bg-decoration:nth-child(1) { top: -60px; left: -40px; font-size: 80px; }
+        .bg-decoration:nth-child(2) { bottom: -50px; right: -30px; font-size: 90px; animation-delay: -7s; }
+        .bg-decoration:nth-child(3) { top: 40%; left: -50px; font-size: 60px; animation-delay: -14s; }
+        .bg-decoration:nth-child(4) { top: 20%; right: -40px; font-size: 70px; animation-delay: -3s; }
+        .bg-decoration:nth-child(5) { bottom: 25%; left: 10%; font-size: 55px; animation-delay: -10s; }
+
+        @keyframes floatAround {
+            0%,100% { transform: translate(0,0) rotate(0deg) scale(1); }
+            25% { transform: translate(30px,-40px) rotate(8deg) scale(1.1); }
+            50% { transform: translate(-20px,-20px) rotate(-5deg) scale(0.9); }
+            75% { transform: translate(-30px,-50px) rotate(3deg) scale(1.05); }
+        }
+
+        .main-container {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding: 20px;
+        }
+
+        .question-card {
+            background: #fff;
+            border-radius: 28px;
+            padding: 35px 28px 30px;
+            box-shadow: 0 8px 30px rgba(255,107,157,0.3);
+            text-align: center;
+            max-width: 380px;
+            width: 100%;
+            animation: cardPopIn 0.6s cubic-bezier(0.34,1.56,0.64,1) both;
+            position: relative;
+        }
+
+        .question-card::before {
+            content: '';
+            position: absolute;
+            top: -3px; left: -3px; right: -3px; bottom: -3px;
+            border-radius: 30px;
+            background: linear-gradient(45deg, #ff6b9d, #ff9a9e, #fad0c4, #ff6b9d);
+            background-size: 300% 300%;
+            z-index: -1;
+            animation: borderGlow 3s ease infinite;
+        }
+
+        @keyframes borderGlow {
+            0%,100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        @keyframes cardPopIn {
+            0% { opacity: 0; transform: scale(0.7) translateY(40px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .heart-icon {
+            font-size: 64px;
+            animation: heartbeat 1.2s ease-in-out infinite;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        @keyframes heartbeat {
+            0%,100% { transform: scale(1); }
+            15% { transform: scale(1.25); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.2); }
+            60% { transform: scale(1); }
+        }
+
+        .question-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #e91e63;
+            margin-bottom: 6px;
+            letter-spacing: 2px;
+            line-height: 1.4;
+        }
+
+        .question-subtitle {
+            font-size: 14px;
+            color: #b08090;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            outline: none;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 700;
+            padding: 14px 36px;
+            border-radius: 50px;
+            letter-spacing: 2px;
+            transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+            -webkit-tap-highlight-color: transparent;
+            white-space: nowrap;
+            min-width: 120px;
+        }
+
+        .btn:active { transform: scale(0.93); }
+
+        .btn-like {
+            background: linear-gradient(135deg, #ff6b9d 0%, #e91e63 100%);
+            color: #fff;
+            box-shadow: 0 6px 25px rgba(233,30,99,0.45);
+            animation: pulseBtn 2s ease-in-out infinite;
+        }
+
+        @keyframes pulseBtn {
+            0%,100% { box-shadow: 0 6px 25px rgba(233,30,99,0.45); }
+            50% { box-shadow: 0 10px 40px rgba(233,30,99,0.7); }
+        }
+
+        .btn-dislike {
+            background: #f5f5f5;
+            color: #888;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            border: 2px solid #e0e0e0;
+        }
+
+        .toast {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%,-50%) scale(0);
+            background: rgba(255,107,157,0.95);
+            color: #fff;
+            padding: 16px 28px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            z-index: 9999;
+            pointer-events: none;
+            white-space: nowrap;
+            box-shadow: 0 10px 40px rgba(255,107,157,0.6);
+            transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+        }
+
+        .toast.show { transform: translate(-50%,-50%) scale(1); }
+
+        .animation-stage {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .animation-stage.active { display: block; }
+
+        .slideshow-container {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%,-50%);
+            z-index: 11;
+            pointer-events: none;
+            width: 75vw;
+            max-width: 340px;
+            aspect-ratio: 3/4;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3), 0 0 0 6px rgba(255,255,255,0.6);
+            background: #f0f0f0;
+        }
+
+        .slideshow-container img {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+            transform: scale(1.1);
+        }
+
+        .slideshow-container img.active { opacity: 1; transform: scale(1); }
+        .slideshow-container img.slide-left { opacity: 0; transform: translateX(-60px) scale(0.95); }
+        .slideshow-container img.slide-right { opacity: 0; transform: translateX(60px) scale(0.95); }
+        .slideshow-container img.slide-up { opacity: 0; transform: translateY(40px) scale(0.95); }
+
+        .photo-label {
+            position: absolute;
+            bottom: 16px; left: 50%;
+            transform: translateX(-50%);
+            z-index: 12;
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 15px;
+            color: #e91e63;
+            letter-spacing: 2px;
+            white-space: nowrap;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .text-rain-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 13;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .floating-text {
+            position: absolute;
+            font-weight: 900;
+            pointer-events: none;
+            white-space: nowrap;
+            animation: textFloat var(--duration) ease-in forwards;
+            opacity: 0;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        @keyframes textFloat {
+            0% { opacity: 0; transform: translateY(var(--startY)) scale(0.3) rotate(var(--startRotate)); }
+            15% { opacity: 1; transform: translateY(calc(var(--startY)*0.7)) scale(1.1) rotate(calc(var(--startRotate)*0.3)); }
+            25% { transform: translateY(calc(var(--startY)*0.5)) scale(1) rotate(0deg); }
+            75% { opacity: 0.8; }
+            100% { opacity: 0; transform: translateY(var(--endY)) scale(0.4) rotate(var(--endRotate)); }
+        }
+
+        .back-btn {
+            position: fixed;
+            bottom: 30px; left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            pointer-events: all;
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 2px solid #ffb3d0;
+            color: #e91e63;
+            font-size: 15px;
+            font-weight: 700;
+            padding: 12px 30px;
+            border-radius: 50px;
+            cursor: pointer;
+            letter-spacing: 2px;
+            box-shadow: 0 4px 20px rgba(233,30,99,0.2);
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .back-btn.show { display: block; animation: fadeInUp 0.5s ease-out; }
+        .back-btn:active { transform: translateX(-50%) scale(0.92); background: #fff0f5; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateX(-50%) translateY(30px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        .heart-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9;
+            font-size: 28px;
+            animation: heartFall var(--fallDuration) linear forwards;
+            opacity: 0.7;
+        }
+
+        @keyframes heartFall {
+            0% { transform: translateY(-100px) rotate(0deg) scale(0.5); opacity: 0.9; }
+            80% { opacity: 0.6; }
+            100% { transform: translateY(105vh) rotate(var(--rotateEnd)) scale(0.2); opacity: 0; }
+        }
+
+        @media screen and (max-width: 400px) {
+            .question-card { padding: 28px 18px 24px; border-radius: 22px; }
+            .question-card::before { border-radius: 24px; }
+            .question-title { font-size: 20px; }
+            .btn { font-size: 16px; padding: 12px 28px; min-width: 100px; }
+            .slideshow-container { width: 80vw; max-width: 280px; border-radius: 18px; }
+            .heart-icon { font-size: 50px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-decoration">🌸</div>
+    <div class="bg-decoration">💕</div>
+    <div class="bg-decoration">✨</div>
+    <div class="bg-decoration">🌷</div>
+    <div class="bg-decoration">💖</div>
+
+    <div class="toast" id="toast">😊 你点击了喜欢</div>
+
+    <div class="main-container" id="mainContainer">
+        <div class="question-card" id="questionCard">
+            <span class="heart-icon">💗</span>
+            <h1 class="question-title">你喜不喜欢<br>开心元元？</h1>
+            <p class="question-subtitle">抖音340万+粉丝 · 古风治愈系主播</p>
+            <div class="btn-group">
+                <button class="btn btn-like" id="btnLike" onclick="handleLike()">💕 喜欢</button>
+                <button class="btn btn-dislike" id="btnDislike" onclick="handleDislike()">👎 不喜欢</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="animation-stage" id="animationStage">
+        <div class="slideshow-container" id="slideshow"></div>
+        <div class="photo-label" id="photoLabel">开心元元 💫</div>
+        <div class="text-rain-container" id="textRain"></div>
+    </div>
+
+    <button class="back-btn" id="backBtn" onclick="resetPage()">🔄 再来一次</button>
+
+    <script>
+        (function() {
+            // ==========================================
+            // 📸 照片配置 —— 只使用你提供的两张真实照片
+            // ==========================================
+            const photoUrls = [
+                'https://tse4.mm.bing.net/th/id/OIP.YHHeD83im493E2sSF1WG7QHaNK?r=0&rs=1&pid=ImgDetMain&o=7&rm=3',
+                'https://tse2.mm.bing.net/th/id/OIP.YMpvxyQtG6Wgtr9dJ5NKxQAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3',
+            ];
+
+            // ⏱️ 每张照片显示的时间（毫秒），这里设为 5000 = 5秒，你可以修改这个数值
+            const SLIDE_INTERVAL = 5000; // 改成 8000 就是 8 秒，改成 10000 就是 10 秒
+
+            // 简易fallback（图片加载失败时显示的占位图）
+            function getFallbackImage(index) {
+                const bgColors = ['#ff9a9e', '#fbc2eb'];
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="533">
+                    <rect fill="${bgColors[index % 2]}" width="400" height="533"/>
+                    <text x="200" y="250" text-anchor="middle" fill="white" font-size="28" font-weight="bold" font-family="sans-serif">开心元元</text>
+                    <text x="200" y="300" text-anchor="middle" fill="white" font-size="18" font-family="sans-serif">照片加载失败</text>
+                </svg>`;
+                return 'data:image/svg+xml,' + encodeURIComponent(svg);
+            }
+
+            // ============ 状态变量 ============
+            let isAnimating = false;
+            let slideshowInterval = null;
+            let textRainInterval = null;
+            let heartParticleInterval = null;
+            let currentPhotoIndex = 0;
+
+            // ============ DOM元素 ============
+            const questionCard = document.getElementById('questionCard');
+            const animationStage = document.getElementById('animationStage');
+            const slideshowContainer = document.getElementById('slideshow');
+            const photoLabel = document.getElementById('photoLabel');
+            const textRainContainer = document.getElementById('textRain');
+            const backBtn = document.getElementById('backBtn');
+            const toast = document.getElementById('toast');
+            const btnLike = document.getElementById('btnLike');
+            const btnDislike = document.getElementById('btnDislike');
+
+            function handleLike() {
+                if (isAnimating) return;
+                startAnimation();
+            }
+
+            function handleDislike() {
+                if (isAnimating) return;
+                btnDislike.textContent = '💕 喜欢';
+                btnDislike.className = 'btn btn-like';
+                btnDislike.onclick = handleLike;
+                btnDislike.style.animation = 'cardPopIn 0.4s cubic-bezier(0.34,1.56,0.64,1)';
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 1500);
+                setTimeout(() => startAnimation(), 800);
+            }
+
+            function startAnimation() {
+                isAnimating = true;
+                questionCard.style.transition = 'all 0.5s ease-in';
+                questionCard.style.opacity = '0';
+                questionCard.style.transform = 'scale(0.8)';
+                setTimeout(() => { questionCard.style.display = 'none'; }, 500);
+
+                animationStage.classList.add('active');
+                initSlideshow();
+                startTextRain();
+                startHeartParticles();
+                setTimeout(() => backBtn.classList.add('show'), 1500);
+                document.body.style.background = 'linear-gradient(135deg, #ffd4e5 0%, #ffe0ec 30%, #fff0f5 60%, #ffecf5 100%)';
+            }
+
+            function initSlideshow() {
+                slideshowContainer.innerHTML = '';
+                photoUrls.forEach((url, index) => {
+                    const img = document.createElement('img');
+                    img.src = url;
+                    img.alt = '开心元元';
+                    img.loading = 'lazy';
+                    img.onerror = function() {
+                        this.src = getFallbackImage(index);
+                        this.onerror = null;
+                    };
+                    if (index === 0) img.classList.add('active');
+                    slideshowContainer.appendChild(img);
+                });
+                currentPhotoIndex = 0;
+                updatePhotoLabel();
+                // 使用 SLIDE_INTERVAL 控制切换频率
+                slideshowInterval = setInterval(() => nextPhoto(), SLIDE_INTERVAL);
+            }
+
+            function nextPhoto() {
+                const images = slideshowContainer.querySelectorAll('img');
+                if (images.length === 0) return;
+                const currentImg = images[currentPhotoIndex];
+                const nextIndex = (currentPhotoIndex + 1) % images.length;
+                const nextImg = images[nextIndex];
+                const animations = ['slide-left', 'slide-right', 'slide-up', 'fade'];
+                const anim = animations[Math.floor(Math.random() * animations.length)];
+
+                images.forEach(img => {
+                    img.classList.remove('active', 'slide-left', 'slide-right', 'slide-up');
+                    img.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
+                });
+
+                if (anim === 'fade') {
+                    currentImg.style.opacity = '0';
+                    currentImg.style.transform = 'scale(1.05)';
+                    nextImg.style.opacity = '1';
+                    nextImg.style.transform = 'scale(1)';
+                    nextImg.classList.add('active');
+                } else {
+                    currentImg.classList.add(anim);
+                    nextImg.classList.add('active');
+                }
+                currentPhotoIndex = nextIndex;
+                updatePhotoLabel();
+            }
+
+            function updatePhotoLabel() {
+                // 两张照片对应的标签文案
+                const labels = [
+                    '开心元元 💫',
+                    '猫咪纹太可爱啦 🐱',
+                ];
+                photoLabel.textContent = labels[currentPhotoIndex % labels.length];
+                photoLabel.style.animation = 'none';
+                photoLabel.offsetHeight;
+                photoLabel.style.animation = 'heartbeat 0.5s ease-out';
+            }
+
+            function startTextRain() {
+                const textVariants = [
+                    '喜欢开心元元 💕', '开心元元 ❤️', '超爱元元 😍',
+                    '元元最美 ✨', '喜欢元元 💖', '开心元元 YYDS 🌟',
+                    '元元太好看啦 💗', '开心元元 💘', '爱元元 💝',
+                    '开心元元 💓', '元元 💞', '喜欢开心元元 🌷',
+                ];
+                const colors = ['#ff6b9d','#e91e63','#ff4081','#f06292','#ff80ab','#ff5252','#ff1744','#d50000','#c51162','#ff1493','#ff69b4'];
+
+                function spawnText() {
+                    const el = document.createElement('span');
+                    el.className = 'floating-text';
+                    el.textContent = textVariants[Math.floor(Math.random() * textVariants.length)];
+                    el.style.color = colors[Math.floor(Math.random() * colors.length)];
+                    el.style.fontSize = (14 + Math.random() * 26) + 'px';
+                    el.style.left = Math.random() * 90 + '%';
+                    el.style.top = Math.random() * 10 + '%';
+                    el.style.setProperty('--startY', (Math.random() * 20 - 10) + 'px');
+                    el.style.setProperty('--endY', (window.innerHeight + 80) + 'px');
+                    el.style.setProperty('--startRotate', (Math.random() * 40 - 20) + 'deg');
+                    el.style.setProperty('--endRotate', (Math.random() * 60 - 30) + 'deg');
+                    el.style.setProperty('--duration', (2.5 + Math.random() * 5) + 's');
+                    textRainContainer.appendChild(el);
+                    const duration = parseFloat(el.style.getPropertyValue('--duration')) * 1000;
+                    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, duration + 200);
+                }
+
+                for (let i = 0; i < 25; i++) { setTimeout(() => spawnText(), i * 60); }
+                textRainInterval = setInterval(() => {
+                    if (textRainContainer.children.length < 40) spawnText();
+                    if (Math.random() < 0.4) spawnText();
+                }, 300);
+            }
+
+            function startHeartParticles() {
+                const hearts = ['💕','❤️','💖','💗','💝','💘','✨','🌸','💫','♥️','🩷'];
+                function spawnHeart() {
+                    const heart = document.createElement('span');
+                    heart.className = 'heart-particle';
+                    heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+                    heart.style.left = Math.random() * 95 + '%';
+                    heart.style.top = -(Math.random() * 60 + 20) + 'px';
+                    heart.style.fontSize = (18 + Math.random() * 35) + 'px';
+                    heart.style.setProperty('--fallDuration', (3 + Math.random() * 7) + 's');
+                    heart.style.setProperty('--rotateEnd', (Math.random() * 720 - 360) + 'deg');
+                    document.body.appendChild(heart);
+                    const duration = parseFloat(heart.style.getPropertyValue('--fallDuration')) * 1000;
+                    setTimeout(() => { if (heart.parentNode) heart.parentNode.removeChild(heart); }, duration + 300);
+                }
+                for (let i = 0; i < 18; i++) { setTimeout(() => spawnHeart(), i * 100); }
+                heartParticleInterval = setInterval(() => {
+                    spawnHeart();
+                    if (Math.random() < 0.5) spawnHeart();
+                }, 500);
+            }
+
+            function resetPage() {
+                if (slideshowInterval) clearInterval(slideshowInterval);
+                if (textRainInterval) clearInterval(textRainInterval);
+                if (heartParticleInterval) clearInterval(heartParticleInterval);
+                textRainContainer.innerHTML = '';
+                document.querySelectorAll('.heart-particle').forEach(p => p.remove());
+                slideshowContainer.innerHTML = '';
+                animationStage.classList.remove('active');
+                backBtn.classList.remove('show');
+                questionCard.style.display = 'block';
+                questionCard.style.opacity = '1';
+                questionCard.style.transform = 'scale(1)';
+                questionCard.style.animation = 'cardPopIn 0.6s cubic-bezier(0.34,1.56,0.64,1) both';
+                btnDislike.textContent = '👎 不喜欢';
+                btnDislike.className = 'btn btn-dislike';
+                btnDislike.onclick = handleDislike;
+                btnDislike.style.animation = '';
+                document.body.style.background = 'linear-gradient(135deg, #fff0f5 0%, #ffe0ec 30%, #ffd4e5 60%, #ffecf5 100%)';
+                isAnimating = false;
+                currentPhotoIndex = 0;
+                slideshowInterval = null;
+                textRainInterval = null;
+                heartParticleInterval = null;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            window.handleLike = handleLike;
+            window.handleDislike = handleDislike;
+            window.resetPage = resetPage;
+
+            console.log('💕 你喜不喜欢开心元元？');
+            console.log('📸 当前使用你提供的两张照片，每张显示 ' + (SLIDE_INTERVAL/1000) + ' 秒');
+            console.log('⏱️ 想调整时间？修改代码开头的 SLIDE_INTERVAL 变量即可（单位毫秒）');
+        })();
+    </script>
+</body>
+</html>
